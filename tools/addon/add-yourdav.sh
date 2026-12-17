@@ -140,4 +140,8 @@ pct exec "$CTID" -- env \
   YOURDAV_PORT="$var_yourdav_port" \
   YOURDAV_HTTPS="$var_yourdav_https" \
   YOURDAV_TAG="$var_yourdav_version" \
-  bash /root/.yourdav-payload.sh
+  bash /root/.yourdav-payload.sh || {
+  rc=$?
+  die "YourDAV ${var_mode} failed in container ${CTID} (exit ${rc}); see the output above."
+}
+say "Done. Memory on ${CTID} is restored to its original value."

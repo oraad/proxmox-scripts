@@ -43,6 +43,16 @@ assert_lacks "$out" "NODE_ENV=development"
 out="$(render_env no 3000 s UTC v0.11.0 https://dav.example.com:8443/dav)"
 assert_contains "$out" "ALLOWED_DAV_HOSTS=dav.example.com"
 
+# Regression: a fresh install has no env file; env_get must return empty and
+# exit 0, otherwise pipefail + set -e silently kills the payload.
+ENV_FILE="$(mktemp -u)"
+v="$(env_get SESSION_SECRET)" || fail "env_get must not fail when the env file is missing"
+[[ -z "$v" ]] || fail "env_get should be empty for a missing file"
+printf 'PORT=3000\n' >"$ENV_FILE"
+v="$(env_get PORT)"; [[ "$v" == 3000 ]] || fail "env_get PORT"
+v="$(env_get NOPE)" || fail "env_get must not fail for a missing key"
+rm -f "$ENV_FILE"
+
 bash -n "$ROOT/add-yourdav.sh" || fail "entry script syntax"
 bash -n "$ROOT/lib/yourdav-payload.sh" || fail "payload syntax"
 

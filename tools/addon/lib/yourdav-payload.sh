@@ -40,7 +40,15 @@ BUILD_PKGS=(python3 make g++)
 MIN_FREE_MB=2500
 MIN_MEM_MB=1800
 
+STEP=0
+STEPS=9
 info() { printf '[yourdav] %s\n' "$*"; }
+step() {
+  STEP=$((STEP + 1))
+  printf '\n[yourdav] [%d/%d] %s\n' "$STEP" "$STEPS" "$*"
+}
+# Never exit silently: say which line failed.
+trap 'printf "[yourdav] ERROR: failed (exit %s) at line %s: %s\n" "$?" "$LINENO" "$BASH_COMMAND" >&2' ERR
 warn() { printf '[yourdav] WARN: %s\n' "$*" >&2; }
 die() {
   printf '[yourdav] ERROR: %s\n' "$*" >&2
@@ -80,7 +88,8 @@ APP_VERSION=${tag}
 EOF
 }
 
-env_get() { sed -n "s/^$1=//p" "$ENV_FILE" 2>/dev/null | head -n1; }
+# Missing file or key is not an error (fresh install): never fail under pipefail.
+env_get() { { sed -n "s/^$1=//p" "$ENV_FILE" 2>/dev/null | head -n1; } || true; }
 
 require_davis() {
   [[ -f /etc/alpine-release ]] && die "Debian 13 only."
@@ -262,6 +271,7 @@ purge_build_tools() {
 
 do_install_or_update() {
   local mode="$1" tag port https tz secret added current davis_tz
+  step "Checking Davis and resources"
   require_davis
   check_resources
 
@@ -284,18 +294,25 @@ do_install_or_update() {
     current="$([[ -f "${APP_DIR}/version.txt" ]] && cat "${APP_DIR}/version.txt" || true)"
   fi
 
+  step "Resolving the YourDAV release"
   tag="$(resolve_tag)"
+  info "Release: ${tag}"
   if [[ "$mode" == update && "$current" == "${tag#v}" ]]; then
     info "YourDAV is already up to date (${current})."
     return 0
   fi
 
   added="$(mktemp)"
+  step "Installing system packages (build tools)"
   install_packages "$added"
+  step "Installing Node.js ${YOURDAV_NODE_MAJOR}"
   install_node
+  step "Creating the service user"
   ensure_user
+  step "Downloading and building ${tag}"
   build_release "$tag"
 
+  step "Writing configuration and service"
   install -d -m 0755 "$(dirname "$ENV_FILE")"
   render_env "$https" "$port" "$secret" "$tz" "$tag" "$YOURDAV_DAV_URL" >"${ENV_FILE}.tmp"
   chown "root:${SVC_USER}" "${ENV_FILE}.tmp"
@@ -304,11 +321,13 @@ do_install_or_update() {
   write_unit
   write_update_bin
 
+  step "Starting YourDAV (health check, rolls back on failure)"
   if ! swap_in "$port"; then
     purge_build_tools "$added"
     rm -f "$added"
     die "Install failed; previous version restored if one existed."
   fi
+  step "Cleaning up build tools"
   purge_build_tools "$added"
   rm -f "$added"
 
