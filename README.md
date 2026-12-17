@@ -22,6 +22,7 @@ Current scripts:
 - [Pangolin Site](https://oraad.github.io/proxmox-scripts/scripts) — dedicated LXC for the Pangolin tunnel agent (CLI site mode, the Newt replacement)
 - [Pangolin Addon](https://oraad.github.io/proxmox-scripts/scripts) — install the Pangolin CLI (Site tunnel and/or Machine client) on the Proxmox host and/or existing LXCs; one run may install multiple targets and multiple site connectors per target
 - [Davis](https://oraad.github.io/proxmox-scripts/scripts) — self-hosted CalDAV/CardDAV server (sabre/dav), native PHP + nginx + SQLite in an LXC
+- [YourDAV Addon](https://oraad.github.io/proxmox-scripts/scripts) — optional web calendar and contacts client installed natively next to Davis in an existing Davis LXC (run on the Proxmox host)
 - [PVE LXC Apps Updater](https://oraad.github.io/proxmox-scripts/scripts) — batch-update community-scripts and custom LXCs
 
 ## Getting started

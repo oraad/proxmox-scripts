@@ -1,0 +1,48 @@
+{
+  "name": "YourDAV Addon (Davis)",
+  "slug": "add-yourdav",
+  "categories": [
+    7
+  ],
+  "date_created": "2026-12-17",
+  "type": "addon",
+  "updateable": true,
+  "privileged": false,
+  "interface_port": 3000,
+  "documentation": "https://github.com/FuzzyMistborn/YourDAV",
+  "website": "https://github.com/FuzzyMistborn/YourDAV",
+  "logo": null,
+  "config_path": "/etc/yourdav/yourdav.env",
+  "description": "Adds YourDAV, a web calendar and contacts client for CalDAV/CardDAV, to an existing Davis LXC. Installs the latest release natively (Node.js, systemd) and points it at the local Davis; users sign in with their Davis accounts.",
+  "install_methods": [
+    {
+      "type": "default",
+      "script": "tools/addon/add-yourdav.sh",
+      "resources": {
+        "cpu": null,
+        "ram": null,
+        "hdd": null,
+        "os": null,
+        "version": null
+      }
+    }
+  ],
+  "default_credentials": {
+    "username": null,
+    "password": null
+  },
+  "notes": [
+    {
+      "text": "Run on the Proxmox host; it needs a running Davis container (~2.5 GB free disk, 2 GB RAM during the build, which the script raises and restores).",
+      "type": "info"
+    },
+    {
+      "text": "Plain HTTP (default) runs with NODE_ENV=development so login cookies work on a LAN IP; set var_yourdav_https=yes when a TLS proxy fronts it.",
+      "type": "warning"
+    },
+    {
+      "text": "Davis is not an upstream-tested server (Radicale and Baikal are); basic calendar and contact editing should work, calendar sharing may not. Update with update-yourdav inside the container.",
+      "type": "warning"
+    }
+  ]
+}
