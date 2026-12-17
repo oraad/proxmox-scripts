@@ -89,6 +89,12 @@ console.log(c.map(initials).join(','))")"
   rm -rf "$ptmp"
 fi
 
+# A commit-pinned REPO_RAW must not be baked into update-yourdav.
+sha=0123456789abcdef0123456789abcdef01234567
+[[ "$(update_repo_raw "https://raw.githubusercontent.com/o/r/$sha")" == "https://raw.githubusercontent.com/o/r/main" ]] || fail "sha-pinned REPO_RAW should map to main"
+[[ "$(update_repo_raw "https://raw.githubusercontent.com/o/r/main")" == "https://raw.githubusercontent.com/o/r/main" ]] || fail "main REPO_RAW unchanged"
+[[ "$(update_repo_raw "https://raw.githubusercontent.com/o/r/feat/x")" == "https://raw.githubusercontent.com/o/r/feat/x" ]] || fail "branch REPO_RAW unchanged"
+
 bash -n "$ROOT/add-yourdav.sh" || fail "entry script syntax"
 bash -n "$ROOT/lib/yourdav-payload.sh" || fail "payload syntax"
 
