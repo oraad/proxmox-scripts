@@ -16,6 +16,7 @@
 #                             reverse proxy fronts the app, Secure cookie)
 #   var_yourdav_version=vX.Y.Z   (default latest release)
 #   var_yes=1                skip confirmations
+#   var_debug=1              trace the payload (bash -x) and keep the log
 
 set -Eeuo pipefail
 
@@ -28,6 +29,7 @@ var_yourdav_port="${var_yourdav_port:-3000}"
 var_yourdav_https="${var_yourdav_https:-}"
 var_yourdav_version="${var_yourdav_version:-}"
 var_yes="${var_yes:-0}"
+var_debug="${var_debug:-0}"
 
 die() {
   printf 'ERROR: %s\n' "$*" >&2
@@ -131,6 +133,8 @@ else
 fi
 bash -n "$TMP_PAYLOAD" || die "Downloaded payload failed a syntax check."
 
+BASH_FLAGS=()
+[[ "$var_debug" == 1 ]] && BASH_FLAGS=(-x)
 pct push "$CTID" "$TMP_PAYLOAD" /root/.yourdav-payload.sh --perms 0700
 say "Running YourDAV ${var_mode} in container ${CTID}..."
 pct exec "$CTID" -- env \
@@ -140,7 +144,7 @@ pct exec "$CTID" -- env \
   YOURDAV_PORT="$var_yourdav_port" \
   YOURDAV_HTTPS="$var_yourdav_https" \
   YOURDAV_TAG="$var_yourdav_version" \
-  bash /root/.yourdav-payload.sh || {
+  bash "${BASH_FLAGS[@]}" /root/.yourdav-payload.sh || {
   rc=$?
   die "YourDAV ${var_mode} failed in container ${CTID} (exit ${rc}); see the output above."
 }
