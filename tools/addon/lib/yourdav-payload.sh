@@ -287,7 +287,7 @@ do_install_or_update() {
     valid_https "$YOURDAV_HTTPS" || die "YOURDAV_HTTPS must be yes or no."
     port="$((10#$YOURDAV_PORT))"
     https="$YOURDAV_HTTPS"
-    davis_tz="$(sed -n 's/^APP_TIMEZONE=//p' /opt/davis/.env.local 2>/dev/null | head -n1)"
+    davis_tz="$({ sed -n 's/^APP_TIMEZONE=//p' /opt/davis/.env.local 2>/dev/null | head -n1; } || true)"
     tz="${davis_tz:-UTC}"
     secret="$(env_get SESSION_SECRET)"
     [[ -n "$secret" ]] || secret="$(openssl rand -hex 32)"
