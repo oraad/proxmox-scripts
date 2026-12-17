@@ -33,7 +33,7 @@
   },
   "notes": [
     {
-      "text": "The UI needs auth: the password is generated at install and saved to /etc/openchamber/openchamber.env (var_ui_password to choose one).",
+      "text": "The UI binds 0.0.0.0:3000 and needs auth: the password is generated at install and saved to /etc/openchamber/openchamber.env (var_ui_password to choose one).",
       "type": "warning"
     },
     {

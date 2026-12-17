@@ -58,7 +58,7 @@ function davis_show_url() {
 }
 
 function davis_php_service() {
-  systemctl list-units --type=service --no-legend 'php*-fpm.service' 2>/dev/null | awk 'NR==1{print $1}'
+  printf 'php%s-fpm\n' "$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
 }
 
 function update_script() {
@@ -82,7 +82,7 @@ function update_script() {
     $STD apt -y upgrade
     msg_ok "Base system updated"
 
-    local current latest tag backup
+    local current latest tag backup php_svc
     current="$(cat /opt/davis/version.txt)"
     tag="$(curl -fsSL https://api.github.com/repos/tchapi/davis/releases/latest | jq -r '.tag_name')"
     if [[ ! "$tag" =~ ^v[0-9][0-9A-Za-z._-]*$ ]]; then
@@ -97,29 +97,33 @@ function update_script() {
 
     msg_info "Updating ${APP} to ${latest}"
     backup="$(mktemp -d)"
+    php_svc="$(davis_php_service)"
+    systemctl stop nginx "$php_svc"
     cp -a /opt/davis/.env.local "$backup/.env.local"
-    [[ -f /opt/davis/var/data.db ]] && cp -a /opt/davis/var/data.db "$backup/data.db"
+    cp -a /opt/davis/var/data.db* "$backup/" 2>/dev/null || true
 
-    systemctl stop nginx
     if ! curl -fsSL "https://github.com/tchapi/davis/archive/refs/tags/${tag}.tar.gz" -o "$backup/davis.tar.gz"; then
-      systemctl start nginx
+      systemctl start "$php_svc" nginx
       msg_error "Download failed; ${APP} left unchanged"
       exit 1
     fi
-    find /opt/davis -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+    find /opt/davis -mindepth 1 -maxdepth 1 ! -name var -exec rm -rf {} +
     tar -xzf "$backup/davis.tar.gz" --strip-components=1 -C /opt/davis
-    mkdir -p /opt/davis/var
+    echo "$current" >/opt/davis/version.txt
     cp -a "$backup/.env.local" /opt/davis/.env.local
-    [[ -f "$backup/data.db" ]] && cp -a "$backup/data.db" /opt/davis/var/data.db
-    chown -R www-data:www-data /opt/davis/var
-    chown root:www-data /opt/davis/.env.local
 
     cd /opt/davis || exit 1
-    $STD env COMPOSER_ALLOW_SUPERUSER=1 APP_ENV=prod composer install --no-dev --optimize-autoloader --no-interaction
-    $STD runuser -u www-data -- php bin/console doctrine:migrations:migrate --no-interaction
-    $STD runuser -u www-data -- php bin/console cache:clear
+    if ! { env COMPOSER_ALLOW_SUPERUSER=1 APP_ENV=prod composer install --no-dev --optimize-autoloader --no-interaction >/dev/null 2>&1 &&
+      chown -R www-data:www-data /opt/davis/var &&
+      chown root:www-data /opt/davis/.env.local &&
+      runuser -u www-data -- php bin/console doctrine:migrations:migrate --no-interaction >/dev/null 2>&1 &&
+      runuser -u www-data -- php bin/console cache:clear >/dev/null 2>&1; }; then
+      systemctl start "$php_svc" nginx
+      msg_error "Update failed; backup kept in ${backup} (.env.local, data.db). Re-run update after fixing."
+      exit 1
+    fi
     echo "$latest" >/opt/davis/version.txt
-    systemctl restart "$(davis_php_service)" nginx
+    systemctl start "$php_svc" nginx
     rm -rf "$backup"
     msg_ok "Updated ${APP} to ${latest}"
 
@@ -172,6 +176,6 @@ description
 
 msg_ok "Completed successfully!\n"
 echo -e "${CREATING}${GN}${APP} setup has been successfully initialized!${CL}"
-echo -e "${INFO}${YW} Admin credentials (created on first boot):${CL} saved to /etc/davis/credentials.txt (mode 0600)"
+echo -e "${INFO}${YW} Admin credentials (created at install):${CL} saved to /etc/davis/credentials.txt (mode 0600)"
 echo -e "${INFO}${YW} Admin username:${CL} ${var_admin_user:-admin}"
 davis_show_url

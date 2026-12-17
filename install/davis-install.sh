@@ -10,14 +10,15 @@ source /dev/stdin <<<"$FUNCTIONS_FILE_PATH"
 color
 verb_ip6
 catch_errors
-setting_up_container
-network_check
-update_os
 
 if [[ -f /etc/alpine-release ]]; then
   msg_error "Davis is installed on Debian 13 only — use the default template."
   exit 1
 fi
+
+setting_up_container
+network_check
+update_os
 
 msg_info "Installing update menu dependencies"
 $STD apt-get install -y whiptail
@@ -47,8 +48,8 @@ if [[ ! "$admin_user" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
   admin_user="admin"
 fi
 admin_password="${var_admin_password:-$(openssl rand -base64 18 | tr -d '/+=' | head -c 24)}"
-if [[ "$admin_password" == *"'"* ]]; then
-  msg_warn "var_admin_password contains a single quote — generating a password instead"
+if [[ "$admin_password" == *"'"* || "$admin_password" == *$'\n'* ]]; then
+  msg_warn "var_admin_password contains a quote or newline — generating a password instead"
   admin_password="$(openssl rand -base64 18 | tr -d '/+=' | head -c 24)"
 fi
 
@@ -79,6 +80,7 @@ server {
     server_name _;
     root /opt/davis/public;
     index index.php;
+    client_max_body_size 64m;
 
     location = /.well-known/caldav  { return 301 /dav/; }
     location = /.well-known/carddav { return 301 /dav/; }
@@ -101,7 +103,7 @@ server {
 EOF
 rm -f /etc/nginx/sites-enabled/default
 ln -sf /etc/nginx/sites-available/davis /etc/nginx/sites-enabled/davis
-nginx -t >/dev/null 2>&1
+nginx -t
 systemctl enable -q --now "php${PHP_VER}-fpm" nginx
 systemctl restart nginx
 msg_ok "Configured nginx"

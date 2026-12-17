@@ -46,12 +46,8 @@
       "type": "warning"
     },
     {
-      "text": "UI: http://<ip>:8080/ui (user admin, password in /opt/agentgateway/.env). MCP endpoint: /mcp/http.",
-      "type": "info"
-    },
-    {
-      "text": "Add Streamable HTTP servers in the UI or under mcp.targets in /opt/agentgateway/config.yaml.",
-      "type": "info"
+      "text": "Keep one ha-mcp LXC per Home Assistant: the gateway federates endpoints and never sees HA tokens, so do not also add the same URLs to clients.",
+      "type": "warning"
     }
   ]
 }

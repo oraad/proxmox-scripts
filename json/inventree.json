@@ -31,7 +31,7 @@
   },
   "notes": [
     {
-      "text": "Admin password is generated at install and saved to /etc/inventree/credentials.txt.",
+      "text": "Admin password is generated at install and saved to /etc/inventree/credentials.txt (fallback: /etc/inventree/admin_password.txt).",
       "type": "warning"
     },
     {

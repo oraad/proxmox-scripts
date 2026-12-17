@@ -46,11 +46,11 @@
       "type": "warning"
     },
     {
-      "text": "Create the admin at http://<ip>:8095/setup; credentials cannot be recovered.",
+      "text": "Create the admin at http://<ip>:8095/setup; credentials cannot be recovered and hass_ingress does not bypass the login.",
       "type": "warning"
     },
     {
-      "text": "var_media_path=/host/path bind-mounts a local music library to /media.",
+      "text": "If host-network Docker fails on an unprivileged LXC, retry with var_unprivileged=0; var_media_path=/host/path bind-mounts a library to /media (host ownership must match).",
       "type": "info"
     }
   ]

@@ -37,11 +37,11 @@
       "type": "warning"
     },
     {
-      "text": "Debian 13 only (.deb package); no Alpine install.",
-      "type": "info"
+      "text": "It runs as root, so files land in /root; add a non-root user to sandbox projects.",
+      "type": "warning"
     },
     {
-      "text": "var_hass_ingress=yes adds code-server to the Home Assistant sidebar and disables its own auth; needs the hass_ingress HACS integration.",
+      "text": "var_hass_ingress=yes adds code-server to the Home Assistant sidebar and disables its own auth; needs the hass_ingress HACS integration. Debian 13 only.",
       "type": "info"
     }
   ]

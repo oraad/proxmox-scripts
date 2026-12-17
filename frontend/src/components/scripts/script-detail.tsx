@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { CopyButton } from "@/components/copy-button";
 import { ScriptBadges } from "@/components/scripts/script-badges";
@@ -60,6 +60,8 @@ export function ScriptDetail({
 }) {
   const [methodIndex, setMethodIndex] = useState(0);
   const [showFullDescription, setShowFullDescription] = useState(false);
+  const [descriptionOverflows, setDescriptionOverflows] = useState(false);
+  const descriptionRef = useRef<HTMLParagraphElement>(null);
   const method = script.install_methods[methodIndex] ?? script.install_methods[0];
   const command = method ? buildInstallCommand(method) : "";
   const related = useMemo(
@@ -81,6 +83,11 @@ export function ScriptDetail({
   );
   const visibleNotes = sortedNotes.slice(0, 2);
   const moreNotes = sortedNotes.slice(2);
+
+  useLayoutEffect(() => {
+    const el = descriptionRef.current;
+    if (el && !showFullDescription) setDescriptionOverflows(el.scrollHeight > el.clientHeight + 1);
+  }, [script.description, showFullDescription]);
 
   const sourcePath = method?.script;
   const sourceUrl = sourcePath ? `${githubRepo}/blob/main/${sourcePath}` : null;
@@ -150,8 +157,8 @@ export function ScriptDetail({
       </header>
 
       <div className="max-w-3xl text-sm leading-6 text-muted-foreground">
-        <p className={showFullDescription ? undefined : "line-clamp-3"}>{script.description}</p>
-        {script.description.length > 220 ? (
+        <p ref={descriptionRef} className={showFullDescription ? undefined : "line-clamp-3"}>{script.description}</p>
+        {descriptionOverflows || showFullDescription ? (
           <button
             type="button"
             onClick={() => setShowFullDescription((value) => !value)}

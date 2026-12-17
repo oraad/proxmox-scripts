@@ -42,7 +42,7 @@
   },
   "notes": [
     {
-      "text": "Basic auth (user opencode); the password is generated at install and saved to /etc/opencode/opencode.env.",
+      "text": "The UI binds 0.0.0.0:4096 with basic auth (user opencode); the password is generated at install and saved to /etc/opencode/opencode.env.",
       "type": "warning"
     },
     {
