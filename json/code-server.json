@@ -33,27 +33,15 @@
   },
   "notes": [
     {
-      "text": "UI 0.0.0.0:8680; generated password printed once, in /root/.config/code-server/config.yaml. Set var_code_server_password at install, or edit the file and restart code-server@root.",
+      "text": "Password is generated at install and printed once; it is stored in /root/.config/code-server/config.yaml.",
       "type": "warning"
     },
     {
-      "text": "Debian/Ubuntu .deb packages only, so this uses the Debian 13 template (unprivileged). No Alpine install.",
+      "text": "Debian 13 only (.deb package); no Alpine install.",
       "type": "info"
     },
     {
-      "text": "Workspaces live in the login user's home. Add a non-root user and log in as them to sandbox projects; otherwise files land in /root.",
-      "type": "info"
-    },
-    {
-      "text": "HA Ingress (`var_hass_ingress=yes`) adds code-server to the HA sidebar with HA-session auth and disables its own auth; needs the hass_ingress HACS integration.",
-      "type": "info"
-    },
-    {
-      "text": "Ingress setup: a ready-to-paste configuration.yaml snippet is written to /opt/code-server-ha-ingress.md. Integration: https://github.com/lovelylain/hass_ingress.",
-      "type": "info"
-    },
-    {
-      "text": "Update: `update` inside the LXC or `pct exec <CTID> -- update`; PHS_SILENT=1 for unattended. Web UI: http://<container-ip>:8680.",
+      "text": "var_hass_ingress=yes adds code-server to the Home Assistant sidebar and disables its own auth; needs the hass_ingress HACS integration.",
       "type": "info"
     }
   ]

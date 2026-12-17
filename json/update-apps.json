@@ -31,27 +31,15 @@
   },
   "notes": [
     {
-      "text": "Run on the Proxmox host, not inside a container. Detects LXCs tagged community-script or proxmox-helper-scripts.",
+      "text": "Run on the Proxmox host, not inside a container.",
       "type": "warning"
     },
     {
-      "text": "Dry-run (`var_dry_run=yes`) only reports versions for check_for_gh_release apps (pangolin-site, agentgateway); Docker/uvx apps are skipped.",
-      "type": "warning"
-    },
-    {
-      "text": "Downloads ct/<service>.sh from each container's /usr/bin/update repo, so custom and community-scripts apps update in one pass.",
+      "text": "Detects LXCs tagged community-script or proxmox-helper-scripts and updates community-scripts and custom apps in one pass.",
       "type": "info"
     },
     {
-      "text": "Interactive: `bash -c \"$(curl -fsSL https://raw.githubusercontent.com/oraad/proxmox-scripts/main/tools/pve/update-apps.sh)\"`",
-      "type": "info"
-    },
-    {
-      "text": "Unattended: `var_backup=no var_container=all_running var_unattended=yes var_skip_confirm=yes` with the same script.",
-      "type": "info"
-    },
-    {
-      "text": "Optional vzdump backup before each update; on failure the script can restore it. Logs: /usr/local/community-scripts/update_apps/; per-container: `pct exec <CTID> -- update`.",
+      "text": "Optional vzdump backup before each update; dry-run only reports versions for check_for_gh_release apps.",
       "type": "info"
     }
   ]

@@ -33,27 +33,15 @@
   },
   "notes": [
     {
-      "text": "UI binds 0.0.0.0:3000 and needs auth. Password is generated at install and saved in /etc/openchamber/openchamber.env (0600) as OPENCHAMBER_UI_PASSWORD.",
+      "text": "The UI needs auth: the password is generated at install and saved to /etc/openchamber/openchamber.env (var_ui_password to choose one).",
       "type": "warning"
     },
     {
-      "text": "Web UI: http://<container-ip>:3000 (installable PWA); health: /health. Choose a password with `var_ui_password=...`.",
+      "text": "Add provider keys with `opencode auth login`.",
       "type": "info"
     },
     {
-      "text": "OpenCode CLI v2 (>= 2.2.0) is symlinked to /usr/local/bin/opencode; OpenChamber manages its own server \u2014 do not run a separate opencode service.",
-      "type": "info"
-    },
-    {
-      "text": "Add provider keys with `opencode auth login` (/root/.local/share/opencode/auth.json). Runs as a user service with lingering; prefix commands with `XDG_RUNTIME_DIR=/run/user/0`.",
-      "type": "info"
-    },
-    {
-      "text": "Debian only: needs Node.js >= 24.14.0, installed from NodeSource LTS. Pin with NODE_VERSION=24 at install. No Alpine path.",
-      "type": "info"
-    },
-    {
-      "text": "Update: `update` in the LXC or `pct exec <CTID> -- update`; upgrades the CLI, reinstalls @openchamber/web, restarts, and waits for /health.",
+      "text": "Debian only; installs Node.js 24 from NodeSource.",
       "type": "info"
     }
   ]

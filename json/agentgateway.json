@@ -42,27 +42,15 @@
   },
   "notes": [
     {
-      "text": "Basic auth is not TLS; keep this on a LAN or behind a TLS reverse proxy. Metrics 15020, readiness 15021, and the admin socket on 15000 bind to 127.0.0.1.",
+      "text": "Basic auth is not TLS; keep this on a LAN or behind a TLS reverse proxy.",
       "type": "warning"
     },
     {
-      "text": "Keep one ha-mcp LXC per Home Assistant: the gateway federates endpoints and never sees HA tokens. Do not add the same URLs directly to clients.",
-      "type": "warning"
-    },
-    {
-      "text": "UI: http://<ip>:8080/ui (user admin, password in /opt/agentgateway/.env). MCP: /mcp/http (also /mcp, /sse), Bearer key or basic auth. Snippet: /opt/agentgateway/mcp_client.json.",
+      "text": "UI: http://<ip>:8080/ui (user admin, password in /opt/agentgateway/.env). MCP endpoint: /mcp/http.",
       "type": "info"
     },
     {
-      "text": "Add Streamable HTTP servers in the UI or /opt/agentgateway/config.yaml under mcp.targets (must exist, even empty). Target names: letters, digits, hyphens only.",
-      "type": "info"
-    },
-    {
-      "text": "Config /opt/agentgateway/config.yaml (0600); UI saves strip comments. Hashes: /opt/agentgateway/htpasswd. Restart after config.* or session.key changes.",
-      "type": "info"
-    },
-    {
-      "text": "Unattended: `var_mcp_targets='home=http://192.168.1.21:8086/mcp-<secret>'` with ct/agentgateway.sh. Update: `update` or `pct exec <CTID> -- update`.",
+      "text": "Add Streamable HTTP servers in the UI or under mcp.targets in /opt/agentgateway/config.yaml.",
       "type": "info"
     }
   ]

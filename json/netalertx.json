@@ -42,27 +42,15 @@
   },
   "notes": [
     {
-      "text": "Defaults to a privileged LXC with nesting and keyctl so Docker can use host networking and ARP/raw sockets. Unprivileged mode limits discovery (`var_unprivileged=1`).",
+      "text": "Privileged LXC with Docker host networking by default; unprivileged mode limits discovery.",
       "type": "warning"
     },
     {
-      "text": "Host networking is mandatory. Put the LXC on the same LAN/VLAN as the networks you monitor.",
+      "text": "Put the LXC on the same LAN/VLAN as the networks you monitor.",
       "type": "warning"
     },
     {
-      "text": "Web UI: http://<container-ip>:20211 (GraphQL API 20212). Initial discovery can take 5\u201310 minutes.",
-      "type": "info"
-    },
-    {
-      "text": "SCAN_SUBNETS at install takes a CIDR and interface, e.g. `var_scan_subnets=\"['192.168.1.0/24 --interface=eth0']\"`; otherwise set it in Settings.",
-      "type": "info"
-    },
-    {
-      "text": "Data: /opt/netalertx/data (config/, db/); image ghcr.io/netalertx/netalertx:latest. Upstream arp_ignore/arp_announce sysctls are omitted; set them on the Proxmox host.",
-      "type": "info"
-    },
-    {
-      "text": "Update: `update` inside the LXC or `pct exec <CTID> -- update`; PHS_SILENT=1 for unattended.",
+      "text": "var_scan_subnets sets the scan subnet at install; otherwise set it in Settings.",
       "type": "info"
     }
   ]
