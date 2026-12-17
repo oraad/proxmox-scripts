@@ -112,12 +112,14 @@ function update_script() {
     echo "$current" >/opt/davis/version.txt
     cp -a "$backup/.env.local" /opt/davis/.env.local
 
+    mkdir -p /opt/davis/var/log /opt/davis/var/cache
     cd /opt/davis || exit 1
     if ! { env COMPOSER_ALLOW_SUPERUSER=1 APP_ENV=prod composer install --no-dev --optimize-autoloader --no-interaction >/dev/null 2>&1 &&
       chown -R www-data:www-data /opt/davis/var &&
       chown root:www-data /opt/davis/.env.local &&
       runuser -u www-data -- php bin/console doctrine:migrations:migrate --no-interaction >/dev/null 2>&1 &&
-      runuser -u www-data -- php bin/console cache:clear >/dev/null 2>&1; }; then
+      runuser -u www-data -- php bin/console cache:clear >/dev/null 2>&1 &&
+      chown -R www-data:www-data /opt/davis/var; }; then
       systemctl start "$php_svc" nginx
       msg_error "Update failed; backup kept in ${backup} (.env.local, data.db). Re-run update after fixing."
       exit 1

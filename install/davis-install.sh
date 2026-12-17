@@ -53,6 +53,11 @@ if [[ "$admin_password" == *"'"* || "$admin_password" == *$'\n'* ]]; then
   admin_password="$(openssl rand -base64 18 | tr -d '/+=' | head -c 24)"
 fi
 
+app_timezone="${var_timezone:-$(cat /etc/timezone 2>/dev/null || true)}"
+if [[ -z "$app_timezone" || "$app_timezone" == "Etc/UTC" ]] || ! [[ -e "/usr/share/zoneinfo/${app_timezone}" ]]; then
+  app_timezone="UTC"
+fi
+
 cat >/opt/davis/.env.local <<EOF
 APP_ENV=prod
 APP_SECRET=$(openssl rand -hex 32)
@@ -60,16 +65,19 @@ DATABASE_DRIVER=sqlite
 DATABASE_URL=sqlite:///%kernel.project_dir%/var/data.db
 ADMIN_LOGIN=${admin_user}
 ADMIN_PASSWORD='${admin_password}'
+APP_TIMEZONE=${app_timezone}
 EOF
 chmod 640 /opt/davis/.env.local
 
 cd /opt/davis || exit 1
 $STD env COMPOSER_ALLOW_SUPERUSER=1 APP_ENV=prod composer install --no-dev --optimize-autoloader --no-interaction
-mkdir -p /opt/davis/var
+mkdir -p /opt/davis/var/log /opt/davis/var/cache
 chown -R www-data:www-data /opt/davis/var
 chown root:www-data /opt/davis/.env.local
 $STD runuser -u www-data -- php bin/console doctrine:migrations:migrate --no-interaction
 $STD runuser -u www-data -- php bin/console cache:clear
+# anything root created above (composer scripts, first log write) must belong to the web user
+chown -R www-data:www-data /opt/davis/var
 msg_ok "Installed ${APPLICATION:-Davis} ${DAVIS_TAG}"
 
 msg_info "Configuring nginx"
@@ -108,16 +116,20 @@ systemctl enable -q --now "php${PHP_VER}-fpm" nginx
 systemctl restart nginx
 msg_ok "Configured nginx"
 
+CT_IP="$(hostname -I 2>/dev/null | tr ' ' '\n' | grep -m1 -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' || true)"
+CT_IP="${CT_IP:-<container-ip>}"
+
 mkdir -p /etc/davis
 cat >/etc/davis/credentials.txt <<EOF
 Davis admin account
-  Web UI: http://<container-ip>/
-  CalDAV/CardDAV base URL: http://<container-ip>/dav/
+  Web UI: http://${CT_IP}/
+  CalDAV/CardDAV base URL: http://${CT_IP}/dav/
   Username: ${admin_user}
   Password: ${admin_password}
 
 Config: /opt/davis/.env.local
 Data: /opt/davis/var/data.db (SQLite)
+Timezone: APP_TIMEZONE in /opt/davis/.env.local (currently ${app_timezone})
 EOF
 chmod 600 /etc/davis/credentials.txt
 
