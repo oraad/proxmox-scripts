@@ -42,27 +42,15 @@
   },
   "notes": [
     {
-      "text": "UI binds 0.0.0.0:4096 with basic auth (user opencode). Password is generated at install, shown once, and saved to /etc/opencode/opencode.env (0600).",
+      "text": "The UI binds 0.0.0.0:4096 with basic auth (user opencode); the password is generated at install and saved to /etc/opencode/opencode.env.",
       "type": "warning"
     },
     {
-      "text": "Web UI: http://<ip>:4096; spec at /doc. Attach: `opencode attach http://<ip>:4096` (or `run --attach`), using OPENCODE_SERVER_USERNAME/OPENCODE_SERVER_PASSWORD.",
+      "text": "Add provider keys with `opencode auth login`; they stay inside the container.",
       "type": "info"
     },
     {
-      "text": "Config: /root/.config/opencode/config.json. Add provider keys with `opencode auth login` \u2014 stored at /root/.local/share/opencode/auth.json, container only.",
-      "type": "info"
-    },
-    {
-      "text": "Restart after a password change (`systemctl restart opencode` on Debian, `rc-service opencode restart` on Alpine). Unattended password: `var_opencode_password=...`.",
-      "type": "info"
-    },
-    {
-      "text": "Update: `update` inside the LXC or `pct exec <CTID> -- update` (runs `opencode upgrade --method curl` and restarts).",
-      "type": "info"
-    },
-    {
-      "text": "Alpine is supported via OpenRC. Logs: `journalctl -u opencode` on Debian, /var/log/opencode.log on Alpine.",
+      "text": "Attach a CLI with `opencode attach http://<ip>:4096`.",
       "type": "info"
     }
   ]

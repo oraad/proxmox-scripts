@@ -42,23 +42,15 @@
   },
   "notes": [
     {
-      "text": "Create the site in the Pangolin dashboard first, then copy the Site ID, secret, and endpoint. Unattended: `var_site_id=ID var_site_secret=SECRET var_pangolin_endpoint=URL`.",
+      "text": "Create the site in the Pangolin dashboard first, then supply its Site ID, secret and endpoint.",
       "type": "warning"
     },
     {
-      "text": "TUN passthrough, nesting, and keyctl are on by default (override `var_tun=no`, `var_nesting=0`). Site mode is userspace WireGuard; prefer this LXC over a host install.",
+      "text": "TUN passthrough, nesting and keyctl are on by default; Site mode only (use the Pangolin Addon for hosts or Machine mode).",
       "type": "info"
     },
     {
-      "text": "IPv4 forwarding and NAT masquerade are configured inside the container and persist. Add host/LAN routes to this CT's IP for bidirectional tunnel routing.",
-      "type": "info"
-    },
-    {
-      "text": "No web UI. Status: `systemctl status pangolin-site` (Debian) or `rc-service pangolin-site status` (Alpine). Update: `/usr/bin/update` or `pct exec <CTID> -- update`.",
-      "type": "info"
-    },
-    {
-      "text": "Site tunnel only. For a host or existing LXC, or machine-client mode, use the Pangolin Addon. Existing Newt LXCs migrate in place on their next update.",
+      "text": "No web UI: check `systemctl status pangolin-site`.",
       "type": "info"
     }
   ]

@@ -42,27 +42,15 @@
   },
   "notes": [
     {
-      "text": "Requires Docker inside the LXC; nesting and keyctl are on by default. The stack publishes port 3000 (HTTP + WebSocket), not host networking.",
+      "text": "First-run setup is unauthenticated until an admin exists; keep it on a trusted LAN or behind a reverse proxy.",
       "type": "warning"
     },
     {
-      "text": "First-run setup is unauthenticated until an admin exists. Keep this LXC on a trusted LAN or behind a reverse proxy.",
+      "text": "Never change POSTGRES_PASSWORD after first start unless you reset the postgres_data volume.",
       "type": "warning"
     },
     {
-      "text": "Never change POSTGRES_PASSWORD after first start unless you reset the postgres_data volume. Behind TLS set var_nextauth_url or NEXTAUTH_URL/APP_URL, and enable the proxy toggle.",
-      "type": "warning"
-    },
-    {
-      "text": "Web UI: http://<container-ip>:3000; health: /api/health. Add Proxmox VE (8006) and PBS with API tokens. Config: /opt/proxcenter/.env (0600) and /opt/proxcenter/docker-compose.yml.",
-      "type": "info"
-    },
-    {
-      "text": "Update: `update` in the LXC or `pct exec <CTID> -- update`; PHS_SILENT=1 for unattended. Logs: `cd /opt/proxcenter && docker compose logs -f`.",
-      "type": "info"
-    },
-    {
-      "text": "Unattended Community: run ct/proxcenter.sh. Enterprise: `var_edition=enterprise var_install_token=YOUR_TOKEN`; optional `var_license_key`, `var_image_version`.",
+      "text": "Add Proxmox VE (8006) and PBS with API tokens; behind TLS set var_nextauth_url.",
       "type": "info"
     }
   ]

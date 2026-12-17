@@ -42,27 +42,15 @@
   },
   "notes": [
     {
-      "text": "Docker with host networking is mandatory. Enable nesting and keyctl (defaults here); MA, players, and HA must share one flat network/VLAN.",
+      "text": "Docker host networking is required; players, Home Assistant and MA must share one flat network/VLAN.",
       "type": "warning"
     },
     {
-      "text": "MA (schema 28+) requires its own login: create the admin at http://<ip>:8095/setup. Credentials cannot be recovered; hass_ingress does not bypass MA login.",
+      "text": "Create the admin at http://<ip>:8095/setup; credentials cannot be recovered and hass_ingress does not bypass the login.",
       "type": "warning"
     },
     {
-      "text": "If host-network Docker fails on an unprivileged LXC, retry with `var_unprivileged=0`. Unprivileged media bind mounts may also need correct host ownership.",
-      "type": "warning"
-    },
-    {
-      "text": "'Sign in with Home Assistant' appears after you add the HA provider (Settings > Providers); it also imports HA media players into MA.",
-      "type": "info"
-    },
-    {
-      "text": "Optional local library: `var_media_path=/path/on/host` bind-mounts to /media. UI: http://<container-ip>:8095.",
-      "type": "info"
-    },
-    {
-      "text": "Update: `update` inside the LXC or `pct exec <CTID> -- update`; PHS_SILENT=1 for unattended. The HA add-on is developer-recommended; this is an unofficial Docker LXC.",
+      "text": "If host-network Docker fails on an unprivileged LXC, retry with var_unprivileged=0; var_media_path=/host/path bind-mounts a library to /media (host ownership must match).",
       "type": "info"
     }
   ]
