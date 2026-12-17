@@ -56,3 +56,4 @@ jobs:
         run: |
           bash tools/addon/tests/pangolin-addon-test.sh
           bash tools/addon/tests/pangolin-addon-entry-test.sh
+          bash tools/addon/tests/yourdav-addon-test.sh
