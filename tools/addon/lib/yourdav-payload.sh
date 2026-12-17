@@ -16,6 +16,7 @@
 #   YOURDAV_TAG=vX.Y.Z                   release to install (default latest)
 #   YOURDAV_DAV_URL=http://127.0.0.1/dav/ the Davis DAV endpoint
 #   YOURDAV_NODE_MAJOR=26                Node.js major (matches upstream's image)
+#   YOURDAV_FORCE=1                      update: rebuild even if already on the latest tag
 #   REPO_RAW=...                         where update-yourdav fetches this file
 
 set -Eeuo pipefail
@@ -164,6 +165,49 @@ ensure_user() {
   install -d -m 0750 -o "$SVC_USER" -g "$SVC_USER" "$DATA_DIR"
 }
 
+# Upstream's initials() takes the first character of the first and last
+# whitespace-separated words, so a flag/emoji prefix or suffix ("🇱🇧 Omar Raad")
+# becomes the avatar text. Replace it with a version that skips words that have
+# no letter or digit. Applied to the unbuilt source; if upstream changed the
+# function we warn and leave it alone rather than fail the install.
+patch_initials() {
+  local file="$1/client/src/lib/labels.ts" node="${NODE_DIR}/bin/node"
+  [[ -x "$node" ]] || node="$(command -v node || true)"
+  [[ -f "$file" && -n "$node" ]] || {
+    warn "Avatar patch skipped (labels.ts or node not found)."
+    return 0
+  }
+  YOURDAV_LABELS="$file" "$node" -e '
+const fs = require("fs")
+const f = process.env.YOURDAV_LABELS
+const src = fs.readFileSync(f, "utf8")
+const old = `export function initials(name: string): string {
+  const parts = name.trim().split(/\\s+/).filter(Boolean)
+  if (parts.length === 0) return \x27?\x27
+  const a = parts[0].charAt(0)
+  const b = parts.length > 1 ? parts[parts.length - 1].charAt(0) : \x27\x27
+  return (a + b).toLocaleUpperCase()
+}`
+const next = `export function initials(name: string): string {
+  const words = name.trim().split(/\\s+/).filter(Boolean)
+  // Words with no letter/digit (flags, emoji, symbols) are not initials.
+  const real = words.filter((w) => /[\\p{L}\\p{N}]/u.test(w))
+  const parts = real.length > 0 ? real : words
+  if (parts.length === 0) return \x27?\x27
+  const first = (w: string) => Array.from(w.replace(/^[^\\p{L}\\p{N}]+/u, \x27\x27) || w)[0]
+  const a = first(parts[0])
+  const b = parts.length > 1 ? first(parts[parts.length - 1]) : \x27\x27
+  return (a + b).toLocaleUpperCase()
+}`
+if (!src.includes(old)) process.exit(3)
+fs.writeFileSync(f, src.replace(old, next))
+' || {
+    warn "Avatar initials patch did not apply (upstream changed labels.ts); emoji in names may show in avatars."
+    return 0
+  }
+  info "Applied the avatar initials patch."
+}
+
 # Build the release into ${APP_DIR}.new as the service user, then root-own it.
 build_release() {
   local tag="$1" stage="${APP_DIR}.new" tarball
@@ -173,6 +217,7 @@ build_release() {
   curl -fsSL "https://github.com/FuzzyMistborn/YourDAV/archive/refs/tags/${tag}.tar.gz" -o "$tarball"
   tar -xzf "$tarball" --strip-components=1 -C "$stage"
   rm -f "$tarball"
+  patch_initials "$stage"
   chown -R "$SVC_USER:$SVC_USER" "$stage"
   info "Building ${tag} (this takes a few minutes)"
   runuser -u "$SVC_USER" -- env HOME="$DATA_DIR" PATH="${NODE_DIR}/bin:/usr/local/bin:/usr/bin:/bin" \
@@ -297,7 +342,7 @@ do_install_or_update() {
   step "Resolving the YourDAV release"
   tag="$(resolve_tag)"
   info "Release: ${tag}"
-  if [[ "$mode" == update && "$current" == "${tag#v}" ]]; then
+  if [[ "$mode" == update && "$current" == "${tag#v}" && "${YOURDAV_FORCE:-0}" != 1 ]]; then
     info "YourDAV is already up to date (${current})."
     return 0
   fi

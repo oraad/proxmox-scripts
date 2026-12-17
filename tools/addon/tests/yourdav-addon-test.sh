@@ -53,6 +53,42 @@ v="$(env_get PORT)"; [[ "$v" == 3000 ]] || fail "env_get PORT"
 v="$(env_get NOPE)" || fail "env_get must not fail for a missing key"
 rm -f "$ENV_FILE"
 
+# Avatar initials patch: applies to upstream's exact function, behaves, and is
+# a no-op (warning, exit 0) when upstream's text changed.
+if command -v node >/dev/null 2>&1; then
+  # shellcheck disable=SC2034 # read by patch_initials
+  NODE_DIR=/nonexistent
+  ptmp="$(mktemp -d)"
+  mkdir -p "$ptmp/client/src/lib"
+  cat >"$ptmp/client/src/lib/labels.ts" <<'TS'
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return '?'
+  const a = parts[0].charAt(0)
+  const b = parts.length > 1 ? parts[parts.length - 1].charAt(0) : ''
+  return (a + b).toLocaleUpperCase()
+}
+
+/** Stable hue from a string, so a contact keeps its avatar colour. */
+export function hueFor(s: string): number { return 0 }
+TS
+  patch_initials "$ptmp" >/dev/null 2>&1 || fail "patch_initials should succeed"
+  grep -q 'hueFor' "$ptmp/client/src/lib/labels.ts" || fail "patch must keep the rest of the file"
+  # Strip TS annotations so node can run it.
+  sed -e 's/export //' -e 's/(name: string): string/(name)/' -e 's/(s: string): number/(s)/' -e 's/(w: string)/(w)/' \
+    "$ptmp/client/src/lib/labels.ts" >"$ptmp/labels.mjs"
+  printf '\nexport { initials }\n' >>"$ptmp/labels.mjs"
+  got="$(node --input-type=module -e "
+import { initials } from '$ptmp/labels.mjs'
+const c = ['🇱🇧 Omar Raad', 'Omar Raad 🇱🇧', 'Omar 🇱🇧 Raad', 'Omar', 'Émile Zola', '  ']
+console.log(c.map(initials).join(','))")"
+  [[ "$got" == "OR,OR,OR,O,ÉZ,?" ]] || fail "initials results: $got"
+  printf 'export function initials(x: string) { return x }\n' >"$ptmp/client/src/lib/labels.ts"
+  patch_initials "$ptmp" >/dev/null 2>&1 || fail "patch_initials must not fail on changed upstream"
+  grep -qF 'return x' "$ptmp/client/src/lib/labels.ts" || fail "changed upstream file must be left alone"
+  rm -rf "$ptmp"
+fi
+
 bash -n "$ROOT/add-yourdav.sh" || fail "entry script syntax"
 bash -n "$ROOT/lib/yourdav-payload.sh" || fail "payload syntax"
 
