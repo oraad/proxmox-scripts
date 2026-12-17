@@ -59,6 +59,7 @@ export function ScriptDetail({
   categoryParam?: string | null;
 }) {
   const [methodIndex, setMethodIndex] = useState(0);
+  const [showFullDescription, setShowFullDescription] = useState(false);
   const method = script.install_methods[methodIndex] ?? script.install_methods[0];
   const command = method ? buildInstallCommand(method) : "";
   const related = useMemo(
@@ -78,8 +79,8 @@ export function ScriptDetail({
     () => script.notes.slice().sort((a, b) => noteRank[a.type] - noteRank[b.type]),
     [script.notes],
   );
-  const visibleNotes = sortedNotes.slice(0, 4);
-  const moreNotes = sortedNotes.slice(4);
+  const visibleNotes = sortedNotes.slice(0, 2);
+  const moreNotes = sortedNotes.slice(2);
 
   const sourcePath = method?.script;
   const sourceUrl = sourcePath ? `${githubRepo}/blob/main/${sourcePath}` : null;
@@ -125,12 +126,6 @@ export function ScriptDetail({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{script.name}</h1>
             <ScriptBadges script={script} />
-            {script.updateable ? (
-              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                Updateable
-              </span>
-            ) : null}
           </div>
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
             {script.website ? (
@@ -154,7 +149,18 @@ export function ScriptDetail({
         </div>
       </header>
 
-      <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{script.description}</p>
+      <div className="max-w-3xl text-sm leading-6 text-muted-foreground">
+        <p className={showFullDescription ? undefined : "line-clamp-3"}>{script.description}</p>
+        {script.description.length > 220 ? (
+          <button
+            type="button"
+            onClick={() => setShowFullDescription((value) => !value)}
+            className="focus-surface mt-1 text-xs hover:text-foreground"
+          >
+            {showFullDescription ? "Show less" : "Show more"}
+          </button>
+        ) : null}
+      </div>
 
       {method ? (
         <section className="space-y-2">
@@ -196,17 +202,6 @@ export function ScriptDetail({
             </span>
           ))}
         </p>
-      ) : null}
-
-      {script.config_path ? (
-        <details className="text-sm">
-          <summary className="focus-surface w-fit cursor-pointer text-muted-foreground hover:text-foreground">
-            Details
-          </summary>
-          <p className="mt-2 text-muted-foreground">
-            Config <code className="break-all rounded bg-muted px-1.5 py-0.5 text-xs">{script.config_path}</code>
-          </p>
-        </details>
       ) : null}
 
       {visibleNotes.length > 0 ? (
